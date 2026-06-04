@@ -2,8 +2,8 @@ import streamlit as st
 from groq import Groq
 from dotenv import load_dotenv
 import os
-
 from prompt import SYSTEM_PROMPT
+from google_sheet import save_lead
 
 # =====================================================
 # LOAD ENVIRONMENT VARIABLES
@@ -175,16 +175,41 @@ with st.sidebar:
 
     st.markdown("---")
 
-    if st.button("🗑 Clear Chat"):
+st.subheader("📋 Contact Request")
 
-        st.session_state.messages = [
-            {
-                "role": "system",
-                "content": SYSTEM_PROMPT
-            }
-        ]
+with st.form("lead_form"):
 
-        st.rerun()
+    lead_name = st.text_input("Full Name")
+    lead_phone = st.text_input("Phone Number")
+
+    submit_lead = st.form_submit_button("Submit")
+
+    if submit_lead:
+
+        if lead_name and lead_phone:
+
+            try:
+                save_lead(
+                    lead_name,
+                    lead_phone
+                )
+
+                st.success(
+                    "✅ Thank you! Our team will contact you soon."
+                )
+
+            except Exception as e:
+
+                st.error(
+                    f"Failed to save data: {e}"
+                )
+
+        else:
+
+            st.warning(
+                "Please fill all fields."
+            )
+
 
     st.markdown("---")
 
